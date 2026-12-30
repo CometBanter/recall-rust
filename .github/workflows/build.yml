@@ -56,8 +56,21 @@ jobs:
       - name: Init Android project
         run: tauri android init --ci
 
+      - name: Create release signing key
+        run: |
+          keytool -genkeypair -v -keystore "$PWD/recall-release.jks" -alias recall \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass recallrust -keypass recallrust \
+            -dname "CN=Recall Rust,O=CometBanter,C=SA"
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          storeFile=$PWD/recall-release.jks
+          storePassword=recallrust
+          keyAlias=recall
+          keyPassword=recallrust
+          EOF
+
       - name: Build APK
-        run: tauri android build --apk --debug --target aarch64
+        run: tauri android build --apk --target aarch64
 
       - name: Collect APK
         run: |

@@ -56,6 +56,12 @@ jobs:
       - name: Init Android project
         run: tauri android init --ci
 
+      - name: Grant internet permission
+        run: |
+          MANIFEST=src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i 's|<application|    <uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$MANIFEST"
+          grep -c 'uses-permission' "$MANIFEST"
+
       - name: Create release signing key
         run: |
           keytool -genkeypair -v -keystore "$PWD/recall-release.jks" -alias recall \

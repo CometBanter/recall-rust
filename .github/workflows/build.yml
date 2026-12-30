@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -70,3 +70,12 @@ jobs:
           name: recall-rust-apk
           path: out/*.apk
           if-no-files-found: error
+
+      - name: Publish APK to a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Recall Rust APK build ${{ github.run_number }}
+          body: Automatic build of the Rust Recall app.
+          files: out/*.apk
+          prerelease: true

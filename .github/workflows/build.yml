@@ -13,25 +13,28 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: 27.0.12077973
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
       - name: Unpack project
         run: |
           if [ -f src.tar.gz ]; then tar xzf src.tar.gz; fi
-          ls -la
+          ls
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK
+      - name: Android SDK and NDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "ndk;${NDK_VERSION}" "platform-tools"
+          set -e
+          SDKM=$(dirname "$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -name sdkmanager | head -1)")
+          echo "Using sdkmanager at $SDKM"
+          echo "$SDKM" >> "$GITHUB_PATH"
+          yes | "$SDKM/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDKM/sdkmanager" --install "ndk;${NDK_VERSION}" "platform-tools" "platforms;android-35" "build-tools;35.0.0" 2>&1 | tail -5
           echo "NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
       - name: Install Rust
